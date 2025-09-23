@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 use function Laravel\Prompts\select;
+use Illuminate\Contracts\Database\Query\Builder;
+
 
 class MainController extends Controller
 {
@@ -67,11 +69,28 @@ class MainController extends Controller
         //     ->get();
 
         // SELECT * FROM products WHERE price > 50 OR products_name LIKE "A%" 
-        $products = DB::table('products')
-            ->where('price', '>', 80)
-            ->orwhere('product_name', 'like', 'A%')
-            ->get();
+        // $products = DB::table('products')
+        //     ->where('price', '>', 80)
+        //     ->orwhere('product_name', 'like', 'A%')
+        //     ->get();
 
+
+        // $products = DB::table('products')
+        //     ->where([
+        //         ['price', '>', 80],
+        //         ['product_name', 'like', 'A%'] 
+        //     ])
+        //     ->get();
+
+        // com query builder
+        $products = DB::table('products')
+            ->where('price', '>', 90)
+            ->orwhere(function(Builder $query) {
+                $query->where('product_name', 'banana')
+                    ->orwhere('product_name', 'cereja');
+            
+            })
+            ->get();
 
         // $this->showRawData($products);
         $this->showDataTable($products);
