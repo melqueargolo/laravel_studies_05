@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
+use function Laravel\Prompts\select;
+
 class MainController extends Controller
 {
     public function index()
@@ -32,7 +34,7 @@ class MainController extends Controller
 
         //pluck - obter de forma simples os dados de uma coluna especifica 
         // $results = DB::table('products')->pluck('product_name');
-        
+
         //devolveer apenas a primeira linha de um resultado
         // $results = DB::table('products')->get()->first();
 
@@ -40,14 +42,39 @@ class MainController extends Controller
         // $results = DB::table('products')->get()->last();
 
         // SELECT * FROM products WHERE id  = 10
-        $results = DB::table('products')->find(10);
+        //$results = DB::table('products')->find(10);
+
+        //SELECT com WHERE
+        // $products = DB::table('products')->where('id', ">=", 10)->get();
+
+        //
+        // $products = DB::table('products')
+        //     ->select('product_name', 'price')
+        //     ->get();
+
+        // $products = DB::table('products')
+        //     ->select('product_name')->get();
+
+        // SELECT * FROM products WHERE price > 50
+        // $products = DB::table('products')
+        //     ->where('price', '>', 50)
+        //     ->get();
+
+        // SELECT * FROM products WHERE price > 50 AND products_name LIKE "A%" 
+        // $products = DB::table('products')
+        //     ->where('price', '>', 50)
+        //     ->where('product_name', 'like', 'A%')
+        //     ->get();
+
+        // SELECT * FROM products WHERE price > 50 OR products_name LIKE "A%" 
+        $products = DB::table('products')
+            ->where('price', '>', 80)
+            ->orwhere('product_name', 'like', 'A%')
+            ->get();
 
 
-        $this->showRawData($results);
-        // $this->showDataTable($results);
-
-
-
+        // $this->showRawData($products);
+        $this->showDataTable($products);
     }
 
     private function showRawData($data)
@@ -59,13 +86,42 @@ class MainController extends Controller
 
     private function showDataTable($data)
     {
+        //     echo '<table border="1">';
+        //     //header
+        //     echo '<tr>';
+        //     foreach ($data[0] as $key => $value) {
+        //         echo '<th>' . $key . '</th>';
+        //     }
+        //     echo '<tr>';
+        //     echo '</table';
+        // }
+
         echo '<table border="1">';
-        //header
-        echo '<tr>';
-        foreach ($data[0] as $key => $value) {
-            echo '<th>' . $key . '</th>';
+
+        // Converte a collection para um array, se necessário, e verifica se não está vazia.
+        $dataArray = $data->toArray();
+        if (empty($dataArray)) {
+            echo '<tr><td>Nenhum dado encontrado.</td></tr>';
+            echo '</table>';
+            return;
         }
+
+        // Header
         echo '<tr>';
-        echo '</table';
+        foreach (array_keys((array) $dataArray[0]) as $key) {
+            echo '<th>' . htmlspecialchars($key) . '</th>';
+        }
+        echo '</tr>';
+
+        // Data Rows
+        foreach ($dataArray as $item) {
+            echo '<tr>';
+            foreach ((array) $item as $value) {
+                echo '<td>' . htmlspecialchars($value) . '</td>';
+            }
+            echo '</tr>';
+        }
+
+        echo '</table>';
     }
 }
