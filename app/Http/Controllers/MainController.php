@@ -88,7 +88,7 @@ class MainController extends Controller
         //     ->orwhere(function(Builder $query) {
         //         $query->where('product_name', 'banana')
         //             ->orwhere('product_name', 'cereja');
-            
+
         //     })
         //     ->get();
 
@@ -129,14 +129,41 @@ class MainController extends Controller
         //     ->whereDate('created_at', '2032-02-14')
         //     ->get();
 
-        $clients = DB::table('clients')
-            ->whereDay('created_at', 10)
+        // $clients = DB::table('clients')
+        //     ->whereDay('created_at', 10)
+        //     ->get();
+
+        //buscar dadso agregados
+        // $count = DB::table('products')->count();
+        // $max_price = DB::table('products')->max('price');
+        // $min_price = DB::table('products')->min('price');
+        // $avg_price = DB::table('products')->avg('price');
+        // $sum_prices = DB::table('products')->sum('price');
+
+        // echo '<pre>';
+        // \print_r([
+        //     'count' => $count,
+        //     'max_price' => $max_price,
+        //     'min_price' => $min_price,
+        //     'avg_price' => $avg_price,
+        //     'sum_prices' => $sum_prices
+        // ]);
+
+        //ordenar os produtos por preço descendente
+        // $results = DB::table('products')
+        //     ->orderBy('price', 'desc')
+        //     ->get();
+
+        //buscar produtos com o os 3 preços mais altos
+        $results = DB::table('products')
+            ->orderBy('price', 'desc')
+            ->limit(3)
             ->get();
 
 
 
-        // $this->showRawData($results);
-        $this->showDataTable($clients);
+        //$this->showRawData($data);
+        $this->showDataTable($results);
     }
 
     private function showRawData($data)
